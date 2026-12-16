@@ -29,6 +29,8 @@ label input,label select{width:100%}
 .st{font-size:16px;margin-top:6px}
 .tag{display:inline-block;padding:2px 9px;border:1px solid var(--ok);color:var(--ok);border-radius:999px;font-size:15px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.tb{white-space:nowrap}.tb.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.office-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px dashed var(--pr);border-radius:8px;background:rgba(31,111,235,0.06)}
+.office-inline-inp{width:150px;padding:4px 8px;font-size:15px}
 
 /* شاشة الدخول */
 .lock-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -133,32 +135,50 @@ label input,label select{width:100%}
     <button type="button" class="p" id="addTxBtn" onclick="openT()">+ إضافة حركة</button>
    </div>
   </div>
-  <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك تعديل أي حركة تلقائية وتبقى التعديلات في هذا البرنامج فقط.</div>
-  <div class="card hide" id="tf"><div class="g">
+  <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك إضافة حقل «اسم المكتب» أو تعديل أي حركة تلقائية وتبقى التعديلات في هذا التطبيق فقط دون تغيير شيء في تطبيق المخازن.</div>
+
+  <div id="importedNotice" class="office-banner hide">
+   <div>
+    <strong>توجد حركات مستوردة من المخازن لهذه الآلية:</strong>
+    <span class="mut">يمكنك إضافة «اسم المكتب» لأي حركة مستوردة أو إضافة حركة جديدة هنا في هذا التطبيق فقط.</span>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input id="bulkOfficeInp" type="text" placeholder="اسم المكتب للحركات المستوردة...">
+    <button type="button" onclick="applyOfficeToImported()">تطبيق على الحركات المستوردة</button>
+    <button type="button" class="p" onclick="openT()">+ إضافة حركة هنا</button>
+   </div>
+  </div>
+
+  <div class="card hide" id="tf" style="margin-top:10px"><div class="mut st">إضافة حركة في هذا التطبيق فقط (لا يُكتب أي شيء في تطبيق المخازن).</div><div class="g">
    <label>رقم الوصل<input id="tr"></label>
    <label>نوع الحركة<select id="tk"><option>صيانة</option><option>شراء قطعة</option><option>وقود</option><option>زيت</option><option>إصلاح</option><option>أخرى</option></select></label>
    <label>رقم الهاتف<input id="tp" type="tel"></label>
+   <label>اسم المكتب<input id="tof" type="text" placeholder="أدخل اسم المكتب..."></label>
    <label>المادة<input id="ti" type="text" list="matSuggestions" placeholder="اكتب اسم المادة بحرية..." oninput="fillP()"></label>
    <datalist id="matSuggestions"></datalist>
    <label>الكمية<input id="tq" type="number" min="0" value="1"></label>
    <label>السعر<input id="tc" type="number" min="0" oninput="markPriceManual()"></label>
    <label>التاريخ<input id="td" type="date"></label></div>
    <div class="bar"><span></span><div><button type="button" onclick="$('tf').classList.add('hide')">إلغاء</button> <button type="button" class="p" onclick="saveT()">حفظ الحركة</button></div></div></div>
-  <div class="card hide" id="ef" style="margin-top:10px"><div class="mut st">تعديل حركة قادمة من المخازن – يُحفظ هنا فقط ولا يتغير شيء في برنامج المخازن.</div><div class="g">
+
+  <div class="card hide" id="ef" style="margin-top:10px"><div class="mut st">تعديل / إضافة «اسم المكتب» لحركة قادمة من المخازن – يُحفظ هنا فقط ولا يتغير شيء في برنامج المخازن.</div><div class="g">
    <label>رقم الوصل<input id="er"></label>
    <label>النوع<input id="ek"></label>
    <label>الهاتف / السائق<input id="ep"></label>
+   <label>اسم المكتب<input id="eof" type="text" placeholder="أدخل اسم المكتب..."></label>
    <label>المادة<input id="ei" type="text" list="matSuggestions" placeholder="اسم المادة"></label>
    <label>الكمية<input id="eq" type="number" min="0"></label>
    <label>السعر<input id="ec" type="number" min="0"></label>
    <label>التاريخ<input id="ed" type="date"></label></div>
    <div class="bar"><button type="button" onclick="restA()">استرجاع القيم الأصلية</button><div><button type="button" onclick="$('ef').classList.add('hide')">إلغاء</button> <button type="button" class="p" onclick="saveA()">حفظ التعديل</button></div></div></div>
+
   <div class="card" style="margin-top:10px"><div class="g">
    <label>من تاريخ<input id="f1" type="date" onchange="rt()"></label>
    <label>إلى تاريخ<input id="f2" type="date" onchange="rt()"></label>
    <label>الشهر<select id="f3" onchange="rt()"></select></label>
    <label>السنة<select id="f4" onchange="rt()"></select></label></div></div>
-  <div class="card sc" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>الإجراءات</th></tr></thead><tbody id="tl"></tbody></table>
+
+  <div class="card sc" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>اسم المكتب</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>الإجراءات</th></tr></thead><tbody id="tl"></tbody></table>
   <div class="tot" id="tt"></div></div>
  </div>
 </div>
@@ -188,6 +208,7 @@ function applyRoleUI(){
  var p=currentRole||PINS["2222"];
  $("addMechBtn").classList.toggle("hide",!p.canAdd);
  $("addTxBtn").classList.toggle("hide",!p.canAdd);
+ $("bulkOfficeInp").disabled=!p.canEdit;
  if(!p.canAdd){$("mf").classList.add("hide");$("tf").classList.add("hide")}
  if(!p.canEdit){$("ef").classList.add("hide")}
 }
@@ -243,9 +264,9 @@ function arr(v){return Array.isArray(v)?v:(v&&typeof v==="object"?Object.keys(v)
 function uid(){return"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function normS(o){o=o||{};return{
  m:arr(o.m).map(function(x){return{id:String(x.id),n:String(x.n||""),k:String(x.k||"أخرى"),x:String(x.x||"")}}),
- t:arr(o.t).map(function(x){return{id:String(x.id),m:String(x.m),r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}}),
+ t:arr(o.t).map(function(x){return{id:String(x.id),m:String(x.m),r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),of:String(x.of||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}}),
  a:o.a==null?DEFA.slice():arr(o.a).map(function(a){return{n:String(a.n||""),p:+a.p||0}}),
- o:(function(){var r={},s=o.o&&typeof o.o==="object"?o.o:{};Object.keys(s).forEach(function(k){var x=s[k]||{};r[k]={r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}});return r})(),
+ o:(function(){var r={},s=o.o&&typeof o.o==="object"?o.o:{};Object.keys(s).forEach(function(k){var x=s[k]||{};r[k]={r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),of:String(x.of||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}});return r})(),
  seenNotif:arr(o.seenNotif).map(String)
 }}
 var S=normS(null);
@@ -385,14 +406,14 @@ window.onWarehouse=function(v){
     tx.forEach(function(t){
      if(t.type!=="OUT")return;
      var n=String(t.machinery||t.vehicle||"").trim();if(!n)return;
-     auto.push({id:"w:"+t.id,key:n.toLowerCase(),n:n,d:String(t.date||""),r:String(t.receiptNo||""),k:"صرف – "+WH[k],p:String(t.driverName||t.driver||""),i:String(mt.name||""),q:+t.qty||0,c:last,auto:1});
+     auto.push({id:"w:"+t.id,key:n.toLowerCase(),n:n,d:String(t.date||""),r:String(t.receiptNo||""),k:"صرف – "+WH[k],p:String(t.driverName||t.driver||""),of:"",i:String(mt.name||""),q:+t.qty||0,c:last,auto:1});
     });
    });
   });
  }
  R={cards:cards,auto:auto};remoteLoaded=true;refresh();
 };
-/* ===== بيانات هذا البرنامج نفسه (آليات وحركات يدوية) ===== */
+/* ===== بيانات هذا البرنامج نفسه (آليات وحركات يدوية وتعديلات المكتب) ===== */
 window.onOwn=function(v){
  if(v){S=normS(v);try{localStorage.setItem("qalib",JSON.stringify(S))}catch(e){}}
  var first=!ownReady;ownReady=true;if(!v&&first)push();refresh();
@@ -406,7 +427,16 @@ function AM(){
  return out;
 }
 function gm(id){return AM().filter(function(m){return m.id===id})[0]}
-function MV(id){var m=gm(id);if(!m)return[];var key=m.n.trim().toLowerCase();return S.t.filter(function(t){return t.m===id}).concat(R.auto.filter(function(a){return a.key===key}).map(function(a){var x=S.o[OK(a.id)];return x?{id:a.id,key:a.key,n:a.n,auto:1,ov:1,d:x.d,r:x.r,k:x.k,p:x.p,i:x.i,q:x.q,c:x.c}:a}))}
+function MV(id){
+ var m=gm(id);if(!m)return[];
+ var key=m.n.trim().toLowerCase();
+ return S.t.filter(function(t){return t.m===id}).map(function(t){
+  return{id:t.id,m:t.m,r:t.r,k:t.k,p:t.p,of:t.of||"",i:t.i,q:t.q,c:t.c,d:t.d,auto:0};
+ }).concat(R.auto.filter(function(a){return a.key===key}).map(function(a){
+  var x=S.o[OK(a.id)];
+  return x?{id:a.id,key:a.key,n:a.n,auto:1,ov:1,d:x.d,r:x.r,k:x.k,p:x.p,of:x.of||"",i:x.i,q:x.q,c:x.c}:{id:a.id,key:a.key,n:a.n,auto:1,ov:0,d:a.d,r:a.r,k:a.k,p:a.p,of:a.of||"",i:a.i,q:a.q,c:a.c};
+ }));
+}
 
 function updSt(){$("st").innerHTML="المخازن: "+(remoteLoaded?'<span class="tag">متصل</span> '+R.cards.length+" آلية، "+R.auto.length+" حركة صرف مستوردة":"جارٍ الاتصال...")+" &nbsp;|&nbsp; حفظ بيانات البرنامج: "+(ownReady?'<span class="tag">سحابي</span>':"محلي فقط")}
 function refresh(){
@@ -471,10 +501,11 @@ function openT(){
  syncMaterialDatalist();
  priceManuallyEdited=false;
  $("ti").value="";
- $("tr").value=$("tp").value="";
+ $("tr").value=$("tp").value=$("tof").value="";
  $("tq").value=1;
  $("tc").value="";
  $("td").value=new Date().toISOString().slice(0,10);
+ $("ef").classList.add("hide");
  $("tf").classList.remove("hide");
  $("ti").focus();
 }
@@ -497,23 +528,25 @@ function saveT(){
  var matName=$("ti").value.trim();
  if(!$("td").value||!matName)return;
  var price=+$("tc").value||0;
- S.t.push({id:uid(),m:cur,r:$("tr").value.trim(),k:$("tk").value,p:$("tp").value.trim(),i:matName,q:+$("tq").value||0,c:price,d:$("td").value});
+ S.t.push({id:uid(),m:cur,r:$("tr").value.trim(),k:$("tk").value,p:$("tp").value.trim(),of:$("tof").value.trim(),i:matName,q:+$("tq").value||0,c:price,d:$("td").value});
  sv();syncMaterialDatalist();$("tf").classList.add("hide");fillYears();rt();
 }
+
 var eid=null;
 function editA(id){
  var p=currentRole||PINS["2222"];
  if(!p.canEdit)return;
  syncMaterialDatalist();
  var t=MV(cur).filter(function(x){return x.id===id})[0];if(!t)return;eid=id;
- $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("ei").value=t.i;$("eq").value=t.q;$("ec").value=t.c==null?pa(t.i):t.c;$("ed").value=t.d;$("tf").classList.add("hide");$("ef").classList.remove("hide");
+ $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("eof").value=t.of||"";$("ei").value=t.i;$("eq").value=t.q;$("ec").value=t.c==null?pa(t.i):t.c;$("ed").value=t.d;
+ $("tf").classList.add("hide");$("ef").classList.remove("hide");$("eof").focus();
 }
 function saveA(){
  var p=currentRole||PINS["2222"];
  if(!p.canEdit)return;
  var matName=$("ei").value.trim();
  if(!eid||!$("ed").value||!matName)return;
- S.o[OK(eid)]={r:$("er").value.trim(),k:$("ek").value.trim(),p:$("ep").value.trim(),i:matName,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};
+ S.o[OK(eid)]={r:$("er").value.trim(),k:$("ek").value.trim(),p:$("ep").value.trim(),of:$("eof").value.trim(),i:matName,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};
  sv();syncMaterialDatalist();$("ef").classList.add("hide");fillYears();rt();
 }
 function restA(){
@@ -521,19 +554,54 @@ function restA(){
  if(!p.canEdit)return;
  if(!eid)return;delete S.o[OK(eid)];sv();$("ef").classList.add("hide");fillYears();rt();
 }
+function quickSaveOffice(encodedId,inputEl){
+ var p=currentRole||PINS["2222"];
+ if(!p.canEdit||!inputEl)return;
+ var id=decodeURIComponent(encodedId);
+ var t=MV(cur).filter(function(x){return x.id===id&&x.auto})[0];
+ if(!t)return;
+ var newOffice=String(inputEl.value||"").trim();
+ var c=t.c==null?pa(t.i):t.c;
+ S.o[OK(id)]={r:t.r,k:t.k,p:t.p,of:newOffice,i:t.i,q:t.q,c:c,d:t.d};
+ sv();rt();
+}
+function applyOfficeToImported(){
+ var p=currentRole||PINS["2222"];
+ if(!p.canEdit)return;
+ var officeVal=String($("bulkOfficeInp").value||"").trim();
+ if(!officeVal){$("bulkOfficeInp").focus();return;}
+ var list=MV(cur).filter(function(x){return x.auto});
+ if(!list.length)return;
+ list.forEach(function(t){
+  var c=t.c==null?pa(t.i):t.c;
+  S.o[OK(t.id)]={r:t.r,k:t.k,p:t.p,of:officeVal,i:t.i,q:t.q,c:c,d:t.d};
+ });
+ sv();rt();
+}
 function delT(id){
  var p=currentRole||PINS["2222"];
  if(!p.canDel)return;
  if(!confirm("حذف الحركة؟"))return;S.t=S.t.filter(function(x){return x.id!==id});sv();fillYears();rt();
 }
+
 function rt(){
  var p=currentRole||PINS["2222"];
+ var allMv=MV(cur);
+ var hasImported=allMv.some(function(x){return x.auto});
+ $("importedNotice").classList.toggle("hide",!hasImported);
+
  var a=$("f1").value,b=$("f2").value,mo=$("f3").value,yr=$("f4").value;
- var l=MV(cur).filter(function(t){return(!a||t.d>=a)&&(!b||t.d<=b)&&(!mo||+t.d.slice(5,7)==+mo)&&(!yr||t.d.slice(0,4)==yr)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:String(x.id)<String(y.id)?-1:1});
+ var l=allMv.filter(function(t){return(!a||t.d>=a)&&(!b||t.d<=b)&&(!mo||+t.d.slice(5,7)==+mo)&&(!yr||t.d.slice(0,4)==yr)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:String(x.id)<String(y.id)?-1:1});
  lastFilteredTx=l.slice();
  var s=0;
  $("tl").innerHTML=l.length?l.map(function(t,idx){
   var c=t.c==null?pa(t.i):t.c,T=t.q*c;s+=T;
+  var officeCell="";
+  if(t.auto&&p.canEdit){
+   officeCell='<input type="text" class="office-inline-inp" value="'+esc(t.of||"")+'" placeholder="اسم المكتب..." onchange="quickSaveOffice(\''+K(t.id)+'\',this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();quickSaveOffice(\''+K(t.id)+'\',this);this.blur();}">';
+  }else{
+   officeCell=esc(t.of||"—");
+  }
   var act='<button type="button" onclick="printSingleTx('+idx+')">طباعة</button>';
   if(t.auto){
    act=(t.ov?'<span class="tag">معدّل</span> ':'<span class="tag">تلقائي</span> ')+act;
@@ -541,8 +609,8 @@ function rt(){
   }else{
    if(p.canDel)act+=' <button type="button" class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>';
   }
-  return"<tr><td>"+esc(t.d)+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+act+"</td></tr>";
- }).join(""):'<tr><td colspan="9" class="mut">لا توجد حركات.</td></tr>';
+  return"<tr><td>"+esc(t.d)+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+officeCell+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+act+"</td></tr>";
+ }).join(""):'<tr><td colspan="10" class="mut">لا توجد حركات.</td></tr>';
  $("tt").textContent="مجموع الحركات: "+s.toLocaleString("en")+" ("+l.length+" حركة)";
 }
 
@@ -577,12 +645,13 @@ function printAllDetails(){
    "<td>"+esc(t.r)+"</td>"+
    "<td>"+esc(t.k)+"</td>"+
    "<td>"+esc(t.p)+"</td>"+
+   "<td>"+esc(t.of||"—")+"</td>"+
    "<td>"+esc(t.i)+"</td>"+
    "<td>"+t.q+"</td>"+
    "<td>"+c.toLocaleString("en")+"</td>"+
    "<td>"+lineTotal.toLocaleString("en")+"</td>"+
   "</tr>";
- }).join(""):'<tr><td colspan="8" style="text-align:center">لا توجد حركات مطابقة للفلاتر الحالية.</td></tr>';
+ }).join(""):'<tr><td colspan="9" style="text-align:center">لا توجد حركات مطابقة للفلاتر الحالية.</td></tr>';
 
  var html=
   '<div class="print-header">'+
@@ -593,7 +662,7 @@ function printAllDetails(){
    '<div class="print-meta">الفلاتر: '+esc(getFilterSummary())+'<br>تاريخ الطباعة: '+new Date().toLocaleDateString("ar-IQ")+'</div>'+
   '</div>'+
   '<table class="print-table">'+
-   '<thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>'+
+   '<thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>اسم المكتب</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>'+
    '<tbody>'+rowsHtml+'</tbody>'+
   '</table>'+
   '<div class="print-total">المجموع الكلي: '+total.toLocaleString("en")+' ('+lastFilteredTx.length+' حركة)</div>';
@@ -622,6 +691,7 @@ function printSingleTx(idx){
    '<div class="print-single-row"><strong>رقم الوصل:</strong><span>'+esc(t.r||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>نوع الحركة:</strong><span>'+esc(t.k||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>الهاتف / السائق:</strong><span>'+esc(t.p||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>اسم المكتب:</strong><span>'+esc(t.of||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>المادة:</strong><span>'+esc(t.i||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>الكمية:</strong><span>'+t.q+'</span></div>'+
    '<div class="print-single-row"><strong>السعر:</strong><span>'+c.toLocaleString("en")+'</span></div>'+
