@@ -50,6 +50,24 @@ label input,label select{width:100%}
 .notif-item:last-child{border-bottom:none}
 .notif-item.unread{background:rgba(229,169,60,0.08)}
 
+/* منطقة الطباعة المخصصة */
+#printArea{display:none}
+@media print{
+  body{background:#fff !important;color:#000 !important;font-size:14pt}
+  #lockScreen,#appShell{display:none !important}
+  #printArea{display:block !important;padding:16px;color:#000}
+  .print-header{border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .print-title{font-size:20pt;font-weight:700;margin:0}
+  .print-meta{font-size:12pt;color:#333}
+  .print-table{width:100%;border-collapse:collapse;margin-top:10px;min-width:0}
+  .print-table th,.print-table td{border:1px solid #444;padding:8px;text-align:right;white-space:normal;font-size:12pt}
+  .print-table th{background:#f0f2f5;font-weight:700}
+  .print-single-box{border:1px solid #444;border-radius:8px;padding:14px;margin-top:10px}
+  .print-single-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #bbb;gap:12px}
+  .print-single-row:last-child{border-bottom:none}
+  .print-total{margin-top:12px;font-size:14pt;font-weight:700;text-align:left}
+}
+
 .hide{display:none !important}
 </style>
 </head>
@@ -107,22 +125,30 @@ label input,label select{width:100%}
  </div>
 
  <div id="v2" class="hide">
-  <div class="bar"><h2 id="mh"></h2><div><button type="button" onclick="back()">رجوع</button> <button type="button" class="p" id="addTxBtn" onclick="openT()">+ إضافة حركة</button></div></div>
+  <div class="bar">
+   <h2 id="mh"></h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" onclick="back()">رجوع</button>
+    <button type="button" onclick="printAllDetails()">طباعة كل التفاصيل</button>
+    <button type="button" class="p" id="addTxBtn" onclick="openT()">+ إضافة حركة</button>
+   </div>
+  </div>
   <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك تعديل أي حركة تلقائية وتبقى التعديلات في هذا البرنامج فقط.</div>
   <div class="card hide" id="tf"><div class="g">
    <label>رقم الوصل<input id="tr"></label>
    <label>نوع الحركة<select id="tk"><option>صيانة</option><option>شراء قطعة</option><option>وقود</option><option>زيت</option><option>إصلاح</option><option>أخرى</option></select></label>
    <label>رقم الهاتف<input id="tp" type="tel"></label>
-   <label>المادة<select id="ti" onchange="fillP()"></select></label>
+   <label>المادة<input id="ti" type="text" list="matSuggestions" placeholder="اكتب اسم المادة بحرية..." oninput="fillP()"></label>
+   <datalist id="matSuggestions"></datalist>
    <label>الكمية<input id="tq" type="number" min="0" value="1"></label>
-   <label>السعر<input id="tc" type="number" min="0"></label>
+   <label>السعر<input id="tc" type="number" min="0" oninput="markPriceManual()"></label>
    <label>التاريخ<input id="td" type="date"></label></div>
    <div class="bar"><span></span><div><button type="button" onclick="$('tf').classList.add('hide')">إلغاء</button> <button type="button" class="p" onclick="saveT()">حفظ الحركة</button></div></div></div>
   <div class="card hide" id="ef" style="margin-top:10px"><div class="mut st">تعديل حركة قادمة من المخازن – يُحفظ هنا فقط ولا يتغير شيء في برنامج المخازن.</div><div class="g">
    <label>رقم الوصل<input id="er"></label>
    <label>النوع<input id="ek"></label>
    <label>الهاتف / السائق<input id="ep"></label>
-   <label>المادة<input id="ei"></label>
+   <label>المادة<input id="ei" type="text" list="matSuggestions" placeholder="اسم المادة"></label>
    <label>الكمية<input id="eq" type="number" min="0"></label>
    <label>السعر<input id="ec" type="number" min="0"></label>
    <label>التاريخ<input id="ed" type="date"></label></div>
@@ -132,10 +158,12 @@ label input,label select{width:100%}
    <label>إلى تاريخ<input id="f2" type="date" onchange="rt()"></label>
    <label>الشهر<select id="f3" onchange="rt()"></select></label>
    <label>السنة<select id="f4" onchange="rt()"></select></label></div></div>
-  <div class="card sc" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody id="tl"></tbody></table>
+  <div class="card sc" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>الإجراءات</th></tr></thead><tbody id="tl"></tbody></table>
   <div class="tot" id="tt"></div></div>
  </div>
 </div>
+
+<div id="printArea" aria-hidden="true"></div>
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -223,6 +251,7 @@ function normS(o){o=o||{};return{
 var S=normS(null);
 try{var r0=localStorage.getItem("qalib");if(r0)S=normS(JSON.parse(r0))}catch(e){}
 var R={cards:[],auto:[]},ownReady=false,remoteLoaded=false,cur=null,edit=null,tab=TY[0];
+var lastFilteredTx=[];
 
 function sv(){try{localStorage.setItem("qalib",JSON.stringify(S))}catch(e){}push()}
 function push(){if(!ownReady||!window.cloudPush)return;window.cloudPush({m:S.m,t:S.t,a:S.a,o:S.o,seenNotif:S.seenNotif,updatedAt:new Date().toISOString()})}
@@ -230,7 +259,33 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function OK(id){return encodeURIComponent(id).replace(/\./g,"%2E")}
 function K(id){return encodeURIComponent(id).replace(/'/g,"%27")}
 function kindOf(t,n){t=t||"";n=n||"";if(MAP[t])return MAP[t];if(TY.indexOf(t)>-1)return t;if(/مولد/.test(n))return"مولدة";if(/مضخ/.test(n))return"مضخة";if(/خباط|خلاط/.test(n))return"خلاطة";if(/شفل/.test(n))return"شفل";return"أخرى"}
-function pa(name){var a=S.a.filter(function(x){return x.n===name})[0];return a?a.p:0}
+function pa(name){
+ var target=String(name||"").trim().toLowerCase();
+ if(!target)return 0;
+ var a=S.a.filter(function(x){return String(x.n||"").trim().toLowerCase()===target})[0];
+ if(a)return +a.p||0;
+ for(var i=R.auto.length-1;i>=0;i--){
+  if(String(R.auto[i].i||"").trim().toLowerCase()===target&&R.auto[i].c!=null){
+   return +R.auto[i].c||0;
+  }
+ }
+ return 0;
+}
+function getKnownMaterials(){
+ var map={};
+ DEFA.forEach(function(d){if(d.n)map[d.n.toLowerCase()]=d.n});
+ S.a.forEach(function(a){if(a.n)map[a.n.toLowerCase()]=a.n});
+ S.t.forEach(function(t){if(t.i)map[t.i.toLowerCase()]=t.i});
+ R.auto.forEach(function(x){if(x.i)map[x.i.toLowerCase()]=x.i});
+ return Object.keys(map).sort().map(function(k){return map[k]});
+}
+function syncMaterialDatalist(){
+ var dl=$("matSuggestions");
+ if(!dl)return;
+ dl.innerHTML=getKnownMaterials().map(function(name){
+  return '<option value="'+esc(name)+'"></option>';
+ }).join("");
+}
 
 /* ===== تنبيهات الحركات الواردة من المخازن ===== */
 function getSortedIncoming(){
@@ -357,6 +412,7 @@ function updSt(){$("st").innerHTML="المخازن: "+(remoteLoaded?'<span class
 function refresh(){
  if(!currentRole)return;
  applyRoleUI();
+ syncMaterialDatalist();
  updSt();
  renderNotifications();
  if(!$("v1").classList.contains("hide"))rm();
@@ -407,30 +463,58 @@ function det(id){cur=id;var m=gm(id);if(!m)return;$("mh").textContent=m.n+" ("+m
  var ms=["الكل","1","2","3","4","5","6","7","8","9","10","11","12"];
  $("f3").innerHTML=ms.map(function(v,i){return'<option value="'+(i?v:"")+'">'+(i?"شهر "+v:v)+"</option>"}).join("");
  $("f4").innerHTML="";fillYears();$("tf").classList.add("hide");$("ef").classList.add("hide");show("v2");rt()}
+
+var priceManuallyEdited=false;
 function openT(){
  var p=currentRole||PINS["2222"];
  if(!p.canAdd)return;
- $("ti").innerHTML=S.a.map(function(a,i){return'<option value="'+i+'">'+esc(a.n)+"</option>"}).join("");$("tr").value=$("tp").value="";$("tq").value=1;$("td").value=new Date().toISOString().slice(0,10);fillP();$("tf").classList.remove("hide");
+ syncMaterialDatalist();
+ priceManuallyEdited=false;
+ $("ti").value="";
+ $("tr").value=$("tp").value="";
+ $("tq").value=1;
+ $("tc").value="";
+ $("td").value=new Date().toISOString().slice(0,10);
+ $("tf").classList.remove("hide");
+ $("ti").focus();
 }
-function fillP(){var a=S.a[+$("ti").value];$("tc").value=a?a.p:""}
+function markPriceManual(){
+ priceManuallyEdited=true;
+}
+function fillP(){
+ if(priceManuallyEdited)return;
+ var name=$("ti").value.trim();
+ var suggested=pa(name);
+ if(suggested>0){
+  $("tc").value=suggested;
+ }else if($("tc").value!==""&&!priceManuallyEdited){
+  $("tc").value="";
+ }
+}
 function saveT(){
  var p=currentRole||PINS["2222"];
  if(!p.canAdd)return;
- var a=S.a[+$("ti").value]||{n:""};if(!$("td").value)return;
- S.t.push({id:uid(),m:cur,r:$("tr").value,k:$("tk").value,p:$("tp").value,i:a.n,q:+$("tq").value||0,c:+$("tc").value||0,d:$("td").value});
- sv();$("tf").classList.add("hide");fillYears();rt();
+ var matName=$("ti").value.trim();
+ if(!$("td").value||!matName)return;
+ var price=+$("tc").value||0;
+ S.t.push({id:uid(),m:cur,r:$("tr").value.trim(),k:$("tk").value,p:$("tp").value.trim(),i:matName,q:+$("tq").value||0,c:price,d:$("td").value});
+ sv();syncMaterialDatalist();$("tf").classList.add("hide");fillYears();rt();
 }
 var eid=null;
 function editA(id){
  var p=currentRole||PINS["2222"];
  if(!p.canEdit)return;
+ syncMaterialDatalist();
  var t=MV(cur).filter(function(x){return x.id===id})[0];if(!t)return;eid=id;
  $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("ei").value=t.i;$("eq").value=t.q;$("ec").value=t.c==null?pa(t.i):t.c;$("ed").value=t.d;$("tf").classList.add("hide");$("ef").classList.remove("hide");
 }
 function saveA(){
  var p=currentRole||PINS["2222"];
  if(!p.canEdit)return;
- if(!eid||!$("ed").value)return;S.o[OK(eid)]={r:$("er").value,k:$("ek").value,p:$("ep").value,i:$("ei").value,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};sv();$("ef").classList.add("hide");fillYears();rt();
+ var matName=$("ei").value.trim();
+ if(!eid||!$("ed").value||!matName)return;
+ S.o[OK(eid)]={r:$("er").value.trim(),k:$("ek").value.trim(),p:$("ep").value.trim(),i:matName,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};
+ sv();syncMaterialDatalist();$("ef").classList.add("hide");fillYears();rt();
 }
 function restA(){
  var p=currentRole||PINS["2222"];
@@ -446,20 +530,108 @@ function rt(){
  var p=currentRole||PINS["2222"];
  var a=$("f1").value,b=$("f2").value,mo=$("f3").value,yr=$("f4").value;
  var l=MV(cur).filter(function(t){return(!a||t.d>=a)&&(!b||t.d<=b)&&(!mo||+t.d.slice(5,7)==+mo)&&(!yr||t.d.slice(0,4)==yr)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:String(x.id)<String(y.id)?-1:1});
+ lastFilteredTx=l.slice();
  var s=0;
- $("tl").innerHTML=l.length?l.map(function(t){
+ $("tl").innerHTML=l.length?l.map(function(t,idx){
   var c=t.c==null?pa(t.i):t.c,T=t.q*c;s+=T;
-  var act="";
+  var act='<button type="button" onclick="printSingleTx('+idx+')">طباعة</button>';
   if(t.auto){
-   act=(t.ov?'<span class="tag">معدّل</span> ':'<span class="tag">تلقائي</span> ');
-   if(p.canEdit)act+='<button type="button" onclick="editA(decodeURIComponent(\''+K(t.id)+'\'))">تعديل</button>';
+   act=(t.ov?'<span class="tag">معدّل</span> ':'<span class="tag">تلقائي</span> ')+act;
+   if(p.canEdit)act+=' <button type="button" onclick="editA(decodeURIComponent(\''+K(t.id)+'\'))">تعديل</button>';
   }else{
-   if(p.canDel)act+='<button type="button" class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>';
+   if(p.canDel)act+=' <button type="button" class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>';
   }
-  return"<tr><td>"+t.d+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+act+"</td></tr>";
+  return"<tr><td>"+esc(t.d)+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+act+"</td></tr>";
  }).join(""):'<tr><td colspan="9" class="mut">لا توجد حركات.</td></tr>';
  $("tt").textContent="مجموع الحركات: "+s.toLocaleString("en")+" ("+l.length+" حركة)";
 }
+
+/* ===== الطباعة (كل التفاصيل أو تفصيل/حركة محددة) ===== */
+function getFilterSummary(){
+ var parts=[];
+ if($("f1").value)parts.push("من: "+$("f1").value);
+ if($("f2").value)parts.push("إلى: "+$("f2").value);
+ if($("f3").value)parts.push("الشهر: "+$("f3").value);
+ if($("f4").value)parts.push("السنة: "+$("f4").value);
+ return parts.length?parts.join(" | "):"جميع الفترات";
+}
+
+function triggerPrintHtml(html){
+ var paEl=$("printArea");
+ paEl.innerHTML=html;
+ setTimeout(function(){
+  window.print();
+ },60);
+}
+
+function printAllDetails(){
+ var m=gm(cur);
+ if(!m)return;
+ var total=0;
+ var rowsHtml=lastFilteredTx.length?lastFilteredTx.map(function(t){
+  var c=t.c==null?pa(t.i):t.c;
+  var lineTotal=t.q*c;
+  total+=lineTotal;
+  return "<tr>"+
+   "<td>"+esc(t.d)+"</td>"+
+   "<td>"+esc(t.r)+"</td>"+
+   "<td>"+esc(t.k)+"</td>"+
+   "<td>"+esc(t.p)+"</td>"+
+   "<td>"+esc(t.i)+"</td>"+
+   "<td>"+t.q+"</td>"+
+   "<td>"+c.toLocaleString("en")+"</td>"+
+   "<td>"+lineTotal.toLocaleString("en")+"</td>"+
+  "</tr>";
+ }).join(""):'<tr><td colspan="8" style="text-align:center">لا توجد حركات مطابقة للفلاتر الحالية.</td></tr>';
+
+ var html=
+  '<div class="print-header">'+
+   '<div>'+
+    '<p class="print-title">تقرير تفصيلي كامل – '+esc(m.n)+'</p>'+
+    '<div class="print-meta">النوع: '+esc(m.k)+(m.x?' | ملاحظة/رقم: '+esc(m.x):'')+'</div>'+
+   '</div>'+
+   '<div class="print-meta">الفلاتر: '+esc(getFilterSummary())+'<br>تاريخ الطباعة: '+new Date().toLocaleDateString("ar-IQ")+'</div>'+
+  '</div>'+
+  '<table class="print-table">'+
+   '<thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>'+
+   '<tbody>'+rowsHtml+'</tbody>'+
+  '</table>'+
+  '<div class="print-total">المجموع الكلي: '+total.toLocaleString("en")+' ('+lastFilteredTx.length+' حركة)</div>';
+
+ triggerPrintHtml(html);
+}
+
+function printSingleTx(idx){
+ var m=gm(cur);
+ var t=lastFilteredTx[idx];
+ if(!m||!t)return;
+ var c=t.c==null?pa(t.i):t.c;
+ var lineTotal=t.q*c;
+
+ var html=
+  '<div class="print-header">'+
+   '<div>'+
+    '<p class="print-title">تفصيل حركة محددة – '+esc(m.n)+'</p>'+
+    '<div class="print-meta">النوع: '+esc(m.k)+(m.x?' | ملاحظة/رقم: '+esc(m.x):'')+'</div>'+
+   '</div>'+
+   '<div class="print-meta">تاريخ الطباعة: '+new Date().toLocaleDateString("ar-IQ")+'</div>'+
+  '</div>'+
+  '<div class="print-single-box">'+
+   '<div class="print-single-row"><strong>الآلية:</strong><span>'+esc(m.n)+' ('+esc(m.k)+')</span></div>'+
+   '<div class="print-single-row"><strong>التاريخ:</strong><span>'+esc(t.d||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>رقم الوصل:</strong><span>'+esc(t.r||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>نوع الحركة:</strong><span>'+esc(t.k||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>الهاتف / السائق:</strong><span>'+esc(t.p||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>المادة:</strong><span>'+esc(t.i||"—")+'</span></div>'+
+   '<div class="print-single-row"><strong>الكمية:</strong><span>'+t.q+'</span></div>'+
+   '<div class="print-single-row"><strong>السعر:</strong><span>'+c.toLocaleString("en")+'</span></div>'+
+   '<div class="print-single-row"><strong>الإجمالي:</strong><strong>'+lineTotal.toLocaleString("en")+'</strong></div>'+
+  '</div>';
+
+ triggerPrintHtml(html);
+}
+
+syncMaterialDatalist();
 </script>
 
 <script type="importmap">
