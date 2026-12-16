@@ -267,6 +267,7 @@ function normS(o){o=o||{};return{
  t:arr(o.t).map(function(x){return{id:String(x.id),m:String(x.m),r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),of:String(x.of||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}}),
  a:o.a==null?DEFA.slice():arr(o.a).map(function(a){return{n:String(a.n||""),p:+a.p||0}}),
  o:(function(){var r={},s=o.o&&typeof o.o==="object"?o.o:{};Object.keys(s).forEach(function(k){var x=s[k]||{};r[k]={r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),of:String(x.of||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}});return r})(),
+ delAuto:arr(o.delAuto).map(String),
  seenNotif:arr(o.seenNotif).map(String)
 }}
 var S=normS(null);
@@ -275,7 +276,7 @@ var R={cards:[],auto:[]},ownReady=false,remoteLoaded=false,cur=null,edit=null,ta
 var lastFilteredTx=[];
 
 function sv(){try{localStorage.setItem("qalib",JSON.stringify(S))}catch(e){}push()}
-function push(){if(!ownReady||!window.cloudPush)return;window.cloudPush({m:S.m,t:S.t,a:S.a,o:S.o,seenNotif:S.seenNotif,updatedAt:new Date().toISOString()})}
+function push(){if(!ownReady||!window.cloudPush)return;window.cloudPush({m:S.m,t:S.t,a:S.a,o:S.o,delAuto:S.delAuto,seenNotif:S.seenNotif,updatedAt:new Date().toISOString()})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function OK(id){return encodeURIComponent(id).replace(/\./g,"%2E")}
 function K(id){return encodeURIComponent(id).replace(/'/g,"%27")}
@@ -430,9 +431,11 @@ function gm(id){return AM().filter(function(m){return m.id===id})[0]}
 function MV(id){
  var m=gm(id);if(!m)return[];
  var key=m.n.trim().toLowerCase();
+ var delMap={};
+ S.delAuto.forEach(function(did){delMap[did]=1});
  return S.t.filter(function(t){return t.m===id}).map(function(t){
   return{id:t.id,m:t.m,r:t.r,k:t.k,p:t.p,of:t.of||"",i:t.i,q:t.q,c:t.c,d:t.d,auto:0};
- }).concat(R.auto.filter(function(a){return a.key===key}).map(function(a){
+ }).concat(R.auto.filter(function(a){return a.key===key&&!delMap[a.id]}).map(function(a){
   var x=S.o[OK(a.id)];
   return x?{id:a.id,key:a.key,n:a.n,auto:1,ov:1,d:x.d,r:x.r,k:x.k,p:x.p,of:x.of||"",i:x.i,q:x.q,c:x.c}:{id:a.id,key:a.key,n:a.n,auto:1,ov:0,d:a.d,r:a.r,k:a.k,p:a.p,of:a.of||"",i:a.i,q:a.q,c:a.c};
  }));
@@ -581,7 +584,16 @@ function applyOfficeToImported(){
 function delT(id){
  var p=currentRole||PINS["2222"];
  if(!p.canDel)return;
- if(!confirm("حذف الحركة؟"))return;S.t=S.t.filter(function(x){return x.id!==id});sv();fillYears();rt();
+ if(!confirm("حذف الحركة؟"))return;
+ var isManual=S.t.some(function(x){return x.id===id});
+ if(isManual){
+  S.t=S.t.filter(function(x){return x.id!==id});
+ }else if(S.delAuto.indexOf(id)===-1){
+  S.delAuto.push(id);
+  delete S.o[OK(id)];
+  if(eid===id){eid=null;$("ef").classList.add("hide");}
+ }
+ sv();fillYears();rt();
 }
 
 function rt(){
@@ -606,12 +618,11 @@ function rt(){
   if(t.auto){
    act=(t.ov?'<span class="tag">معدّل</span> ':'<span class="tag">تلقائي</span> ')+act;
    if(p.canEdit)act+=' <button type="button" onclick="editA(decodeURIComponent(\''+K(t.id)+'\'))">تعديل</button>';
-  }else{
-   if(p.canDel)act+=' <button type="button" class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>';
   }
+  if(p.canDel)act+=' <button type="button" class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>';
   return"<tr><td>"+esc(t.d)+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+officeCell+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+act+"</td></tr>";
  }).join(""):'<tr><td colspan="10" class="mut">لا توجد حركات.</td></tr>';
- $("tt").textContent="مجموع الحركات: "+s.toLocaleString("en")+" ("+l.length+" حركة)";
+ $("tt").textContent="مجموع الحركات: "+s+" ("+l.length+" حركة)";
 }
 
 /* ===== الطباعة (كل التفاصيل أو تفصيل/حركة محددة) ===== */
@@ -648,8 +659,8 @@ function printAllDetails(){
    "<td>"+esc(t.of||"—")+"</td>"+
    "<td>"+esc(t.i)+"</td>"+
    "<td>"+t.q+"</td>"+
-   "<td>"+c.toLocaleString("en")+"</td>"+
-   "<td>"+lineTotal.toLocaleString("en")+"</td>"+
+   "<td>"+c+"</td>"+
+   "<td>"+lineTotal+"</td>"+
   "</tr>";
  }).join(""):'<tr><td colspan="9" style="text-align:center">لا توجد حركات مطابقة للفلاتر الحالية.</td></tr>';
 
@@ -665,7 +676,7 @@ function printAllDetails(){
    '<thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>اسم المكتب</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>'+
    '<tbody>'+rowsHtml+'</tbody>'+
   '</table>'+
-  '<div class="print-total">المجموع الكلي: '+total.toLocaleString("en")+' ('+lastFilteredTx.length+' حركة)</div>';
+  '<div class="print-total">المجموع الكلي: '+total+' ('+lastFilteredTx.length+' حركة)</div>';
 
  triggerPrintHtml(html);
 }
@@ -694,8 +705,8 @@ function printSingleTx(idx){
    '<div class="print-single-row"><strong>اسم المكتب:</strong><span>'+esc(t.of||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>المادة:</strong><span>'+esc(t.i||"—")+'</span></div>'+
    '<div class="print-single-row"><strong>الكمية:</strong><span>'+t.q+'</span></div>'+
-   '<div class="print-single-row"><strong>السعر:</strong><span>'+c.toLocaleString("en")+'</span></div>'+
-   '<div class="print-single-row"><strong>الإجمالي:</strong><strong>'+lineTotal.toLocaleString("en")+'</strong></div>'+
+   '<div class="print-single-row"><strong>السعر:</strong><span>'+c+'</span></div>'+
+   '<div class="print-single-row"><strong>الإجمالي:</strong><strong>'+lineTotal+'</strong></div>'+
   '</div>';
 
  triggerPrintHtml(html);
