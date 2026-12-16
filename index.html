@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نظام إدارة الآليات – معمل القالب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;--bg:#f5f6f8;--card:#fff;--tx:#000;--mut:#2f3945;--bd:#9aa5b1;--pr:#1f6feb;--prt:#fff;--dg:#c93c3c;--ok:#1a7f37}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--card:#1d232a;--tx:#fff;--mut:#d3dae2;--bd:#2f3843;--pr:#4c8dff;--prt:#fff;--dg:#ef6b6b;--ok:#4ac26b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--card:#1d232a;--tx:#fff;--mut:#d3dae2;--bd:#2f3843;--pr:#4c8dff;--prt:#fff;--dg:#ef6b6b;--ok:#4ac26b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:19px}
+.wrap{width:100%;max-width:none;margin:0;padding:20px 32px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:0}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:13px 12px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--tx);font-weight:700;font-size:18px}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:7px 11px}
+button{cursor:pointer}
+.p{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.d{color:var(--dg)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:17px;font-weight:700;color:var(--tx)}
+label input,label select{width:100%}
+.mut{color:var(--mut)}.tot{font-weight:700;margin-top:10px}
+.st{font-size:16px;margin-top:6px}
+.tag{display:inline-block;padding:2px 9px;border:1px solid var(--ok);color:var(--ok);border-radius:999px;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.tb{white-space:nowrap}.tb.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>نظام إدارة الآليات – معمل القالب</h1>
+<div class="mut" id="sub">الآليات الكبيرة: مضخات، خلاطات، مولدات، سيارات بنزين</div>
+<div class="mut st" id="st"></div>
+
+<div id="v1">
+ <div class="bar"><h2>قائمة الآليات</h2><div><button onclick="showMat()">قاعدة المواد</button> <button class="p" onclick="openM()">+ إضافة آلية</button></div></div>
+ <div class="card hide" id="mf"><div class="g">
+  <label>اسم الآلية<input id="mn"></label>
+  <label>النوع<select id="mt"><option>مضخة</option><option>مولدة</option><option>خلاطة</option><option>سيارة بنزين</option><option>شفل</option><option>أخرى</option></select></label>
+  <label>رقم / ملاحظة<input id="mx"></label></div>
+  <div class="bar"><span></span><div><button onclick="$('mf').classList.add('hide')">إلغاء</button> <button class="p" onclick="saveM()">حفظ</button></div></div></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="card sc"><table><thead><tr><th>#</th><th>الآلية</th><th>النوع</th><th>الملاحظة</th><th>الإجراءات</th></tr></thead><tbody id="ml"></tbody></table></div>
+</div>
+
+<div id="vm" class="hide">
+ <div class="bar"><h2>قاعدة المواد (تُستورد منها المادة والسعر)</h2><button onclick="back()">رجوع</button></div>
+ <div class="card"><div class="g">
+  <label>المادة<input id="an"></label><label>السعر الافتراضي<input id="ap" type="number" min="0"></label></div>
+  <div class="bar"><span></span><button class="p" onclick="addMat()">إضافة مادة</button></div></div>
+ <div class="card sc" style="margin-top:10px"><table><thead><tr><th>المادة</th><th>السعر</th><th></th></tr></thead><tbody id="ma"></tbody></table></div>
+</div>
+
+<div id="v2" class="hide">
+ <div class="bar"><h2 id="mh"></h2><div><button onclick="back()">رجوع</button> <button class="p" onclick="openT()">+ إضافة حركة</button></div></div>
+ <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك تعديل أي حركة تلقائية وتبقى التعديلات في هذا البرنامج فقط.</div>
+ <div class="card hide" id="tf"><div class="g">
+  <label>رقم الوصل<input id="tr"></label>
+  <label>نوع الحركة<select id="tk"><option>صيانة</option><option>شراء قطعة</option><option>وقود</option><option>زيت</option><option>إصلاح</option><option>أخرى</option></select></label>
+  <label>رقم الهاتف<input id="tp" type="tel"></label>
+  <label>المادة<select id="ti" onchange="fillP()"></select></label>
+  <label>الكمية<input id="tq" type="number" min="0" value="1"></label>
+  <label>السعر<input id="tc" type="number" min="0"></label>
+  <label>التاريخ<input id="td" type="date"></label></div>
+  <div class="bar"><span></span><div><button onclick="$('tf').classList.add('hide')">إلغاء</button> <button class="p" onclick="saveT()">حفظ الحركة</button></div></div></div>
+ <div class="card hide" id="ef" style="margin-top:10px"><div class="mut st">تعديل حركة قادمة من المخازن – يُحفظ هنا فقط ولا يتغير شيء في برنامج المخازن.</div><div class="g">
+  <label>رقم الوصل<input id="er"></label>
+  <label>النوع<input id="ek"></label>
+  <label>الهاتف / السائق<input id="ep"></label>
+  <label>المادة<input id="ei"></label>
+  <label>الكمية<input id="eq" type="number" min="0"></label>
+  <label>السعر<input id="ec" type="number" min="0"></label>
+  <label>التاريخ<input id="ed" type="date"></label></div>
+  <div class="bar"><button onclick="restA()">استرجاع القيم الأصلية</button><div><button onclick="$('ef').classList.add('hide')">إلغاء</button> <button class="p" onclick="saveA()">حفظ التعديل</button></div></div></div>
+ <div class="card" style="margin-top:10px"><div class="g">
+  <label>من تاريخ<input id="f1" type="date" onchange="rt()"></label>
+  <label>إلى تاريخ<input id="f2" type="date" onchange="rt()"></label>
+  <label>الشهر<select id="f3" onchange="rt()"></select></label>
+  <label>السنة<select id="f4" onchange="rt()"></select></label></div></div>
+ <div class="card sc" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th>رقم الوصل</th><th>النوع</th><th>الهاتف / السائق</th><th>المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody id="tl"></tbody></table>
+ <div class="tot" id="tt"></div></div>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var WH={general:"المخزن العام",machinery:"مخزن الآليات",pumps:"مخزن المضخات",oils:"مخزن الزيوت",plants:"مخزن المعامل"};
+var TY=["مضخة","مولدة","خلاطة","سيارة بنزين","شفل","أخرى"];
+var MAP={"مضخة":"مضخة","شفل":"شفل","سيارة تعمل بالبنزين":"سيارة بنزين","خباطات":"خلاطة"};
+var DEFA=[{n:"بنزين",p:1000},{n:"زيت محرك",p:15000},{n:"فلتر",p:10000},{n:"كريز",p:5000}];
+function arr(v){return Array.isArray(v)?v:(v&&typeof v==="object"?Object.keys(v).map(function(k){return v[k]}):[])}
+function uid(){return"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function normS(o){o=o||{};return{
+ m:arr(o.m).map(function(x){return{id:String(x.id),n:String(x.n||""),k:String(x.k||"أخرى"),x:String(x.x||"")}}),
+ t:arr(o.t).map(function(x){return{id:String(x.id),m:String(x.m),r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}}),
+ a:o.a==null?DEFA.slice():arr(o.a).map(function(a){return{n:String(a.n||""),p:+a.p||0}}),
+ o:(function(){var r={},s=o.o&&typeof o.o==="object"?o.o:{};Object.keys(s).forEach(function(k){var x=s[k]||{};r[k]={r:String(x.r||""),k:String(x.k||""),p:String(x.p||""),i:String(x.i||""),q:+x.q||0,c:+x.c||0,d:String(x.d||"")}});return r})()}}
+var S=normS(null);
+try{var r0=localStorage.getItem("qalib");if(r0)S=normS(JSON.parse(r0))}catch(e){}
+var R={cards:[],auto:[]},ownReady=false,remoteLoaded=false,cur=null,edit=null,tab=TY[0];
+
+function sv(){try{localStorage.setItem("qalib",JSON.stringify(S))}catch(e){}push()}
+function push(){if(!ownReady||!window.cloudPush)return;window.cloudPush({m:S.m,t:S.t,a:S.a,o:S.o,updatedAt:new Date().toISOString()})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function OK(id){return encodeURIComponent(id).replace(/\./g,"%2E")}
+function K(id){return encodeURIComponent(id).replace(/'/g,"%27")}
+function kindOf(t,n){t=t||"";n=n||"";if(MAP[t])return MAP[t];if(TY.indexOf(t)>-1)return t;if(/مولد/.test(n))return"مولدة";if(/مضخ/.test(n))return"مضخة";if(/خباط|خلاط/.test(n))return"خلاطة";if(/شفل/.test(n))return"شفل";return"أخرى"}
+function pa(name){var a=S.a.filter(function(x){return x.n===name})[0];return a?a.p:0}
+
+/* ===== البيانات القادمة من برنامج المخازن (قراءة فقط) ===== */
+window.onWarehouse=function(v){
+ var cards=[],auto=[];
+ if(v){
+  cards=arr(v.vehicleCards).map(function(c){return{name:String(c.name||"").trim(),type:String(c.type||""),plate:String(c.plate||""),notes:String(c.notes||"")}}).filter(function(c){return c.name});
+  var w=v.warehouses||{};
+  Object.keys(WH).forEach(function(k){
+   arr(w[k]).forEach(function(mt){
+    var tx=arr(mt.transactions),last=null;
+    tx.filter(function(t){return t.type!=="OUT"&&t.price!=null&&t.price!==""}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))}).forEach(function(t){last=+t.price||0});
+    tx.forEach(function(t){
+     if(t.type!=="OUT")return;
+     var n=String(t.machinery||t.vehicle||"").trim();if(!n)return;
+     auto.push({id:"w:"+t.id,key:n.toLowerCase(),n:n,d:String(t.date||""),r:String(t.receiptNo||""),k:"صرف – "+WH[k],p:String(t.driverName||t.driver||""),i:String(mt.name||""),q:+t.qty||0,c:last,auto:1});
+    });
+   });
+  });
+ }
+ R={cards:cards,auto:auto};remoteLoaded=true;refresh();
+};
+/* ===== بيانات هذا البرنامج نفسه (آليات وحركات يدوية) ===== */
+window.onOwn=function(v){
+ if(v){S=normS(v);try{localStorage.setItem("qalib",JSON.stringify(S))}catch(e){}}
+ var first=!ownReady;ownReady=true;if(!v&&first)push();refresh();
+};
+
+function AM(){
+ var out=S.m.map(function(x){return{id:x.id,n:x.n,k:x.k,x:x.x,auto:0}}),seen={};
+ out.forEach(function(m){seen[m.n.trim().toLowerCase()]=1});
+ R.cards.forEach(function(c){var key=c.name.toLowerCase();if(seen[key])return;seen[key]=1;out.push({id:"w:"+key,n:c.name,k:kindOf(c.type,c.name),x:[c.plate,c.notes].filter(Boolean).join(" – "),auto:1})});
+ R.auto.forEach(function(a){if(seen[a.key])return;seen[a.key]=1;out.push({id:"w:"+a.key,n:a.n,k:kindOf("",a.n),x:"",auto:1})});
+ return out;
+}
+function gm(id){return AM().filter(function(m){return m.id===id})[0]}
+function MV(id){var m=gm(id);if(!m)return[];var key=m.n.trim().toLowerCase();return S.t.filter(function(t){return t.m===id}).concat(R.auto.filter(function(a){return a.key===key}).map(function(a){var x=S.o[OK(a.id)];return x?{id:a.id,key:a.key,n:a.n,auto:1,ov:1,d:x.d,r:x.r,k:x.k,p:x.p,i:x.i,q:x.q,c:x.c}:a}))}
+
+function updSt(){$("st").innerHTML="المخازن: "+(remoteLoaded?'<span class="tag">متصل</span> '+R.cards.length+" آلية، "+R.auto.length+" حركة صرف مستوردة":"جارٍ الاتصال...")+" &nbsp;|&nbsp; حفظ بيانات البرنامج: "+(ownReady?'<span class="tag">سحابي</span>':"محلي فقط")}
+function refresh(){updSt();if(!$("v1").classList.contains("hide"))rm();else if(!$("v2").classList.contains("hide")){if(!gm(cur)){back();return}fillYears();rt()}else if(!$("vm").classList.contains("hide"))ra()}
+
+function show(x){["v1","vm","v2"].forEach(function(v){$(v).classList.toggle("hide",v!=x)})}
+function back(){cur=null;show("v1");rm()}
+function setTab(i){tab=TY[i];$("mf").classList.add("hide");rm()}
+function rm(){var all=AM(),L=all.filter(function(m){return m.k==tab});
+ $("tabs").innerHTML=TY.map(function(k,i){var c=all.filter(function(m){return m.k==k}).length;return'<button class="tb'+(k==tab?' on':'')+'" onclick="setTab('+i+')">'+k+' ('+c+')</button>'}).join("");
+ $("ml").innerHTML=L.length?L.map(function(m,i){var b=m.auto?' <span class="tag">من المخازن</span>':' <button onclick="openM(decodeURIComponent(\''+K(m.id)+'\'))">تعديل</button> <button class="d" onclick="delM(decodeURIComponent(\''+K(m.id)+'\'))">حذف</button>';
+  return"<tr><td>"+(i+1)+"</td><td>"+esc(m.n)+"</td><td>"+esc(m.k)+"</td><td>"+esc(m.x)+'</td><td><button onclick="det(decodeURIComponent(\''+K(m.id)+'\'))">تفاصيل</button>'+b+"</td></tr>"}).join(""):'<tr><td colspan="5" class="mut">لا توجد آليات بعد. اضغط إضافة آلية.</td></tr>'}
+function openM(id){edit=id||null;var m=S.m.filter(function(x){return x.id===id})[0]||{n:"",k:tab,x:""};$("mn").value=m.n;$("mt").value=m.k;$("mx").value=m.x;$("mf").classList.remove("hide")}
+function saveM(){var n=$("mn").value.trim();if(!n)return;
+ if(edit){var m=S.m.filter(function(x){return x.id===edit})[0];if(m){m.n=n;m.k=$("mt").value;m.x=$("mx").value}}
+ else S.m.push({id:uid(),n:n,k:$("mt").value,x:$("mx").value});
+ sv();$("mf").classList.add("hide");tab=$("mt").value;rm()}
+function delM(id){if(!confirm("حذف هذه الآلية وكل حركاتها اليدوية؟"))return;S.m=S.m.filter(function(x){return x.id!==id});S.t=S.t.filter(function(x){return x.m!==id});sv();rm()}
+function showMat(){show("vm");ra()}
+function ra(){$("ma").innerHTML=S.a.map(function(a,i){return"<tr><td>"+esc(a.n)+"</td><td>"+a.p+'</td><td><button class="d" onclick="delA('+i+')">حذف</button></td></tr>'}).join("")}
+function addMat(){var n=$("an").value.trim();if(!n)return;S.a.push({n:n,p:+$("ap").value||0});$("an").value="";$("ap").value="";sv();ra()}
+function delA(i){S.a.splice(i,1);sv();ra()}
+function fillYears(){var keep=$("f4").value,ys={};MV(cur).forEach(function(t){if(t.d)ys[t.d.slice(0,4)]=1});var y=Object.keys(ys).sort();
+ $("f4").innerHTML='<option value="">الكل</option>'+y.map(function(v){return"<option>"+v+"</option>"}).join("");$("f4").value=y.indexOf(keep)>-1?keep:""}
+function det(id){cur=id;var m=gm(id);if(!m)return;$("mh").textContent=m.n+" ("+m.k+")";$("f1").value=$("f2").value="";
+ var ms=["الكل","1","2","3","4","5","6","7","8","9","10","11","12"];
+ $("f3").innerHTML=ms.map(function(v,i){return'<option value="'+(i?v:"")+'">'+(i?"شهر "+v:v)+"</option>"}).join("");
+ $("f4").innerHTML="";fillYears();$("tf").classList.add("hide");$("ef").classList.add("hide");show("v2");rt()}
+function openT(){$("ti").innerHTML=S.a.map(function(a,i){return'<option value="'+i+'">'+esc(a.n)+"</option>"}).join("");$("tr").value=$("tp").value="";$("tq").value=1;$("td").value=new Date().toISOString().slice(0,10);fillP();$("tf").classList.remove("hide")}
+function fillP(){var a=S.a[+$("ti").value];$("tc").value=a?a.p:""}
+function saveT(){var a=S.a[+$("ti").value]||{n:""};if(!$("td").value)return;
+ S.t.push({id:uid(),m:cur,r:$("tr").value,k:$("tk").value,p:$("tp").value,i:a.n,q:+$("tq").value||0,c:+$("tc").value||0,d:$("td").value});
+ sv();$("tf").classList.add("hide");fillYears();rt()}
+var eid=null;
+function editA(id){var t=MV(cur).filter(function(x){return x.id===id})[0];if(!t)return;eid=id;
+ $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("ei").value=t.i;$("eq").value=t.q;$("ec").value=t.c==null?pa(t.i):t.c;$("ed").value=t.d;$("tf").classList.add("hide");$("ef").classList.remove("hide")}
+function saveA(){if(!eid||!$("ed").value)return;S.o[OK(eid)]={r:$("er").value,k:$("ek").value,p:$("ep").value,i:$("ei").value,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};sv();$("ef").classList.add("hide");fillYears();rt()}
+function restA(){if(!eid)return;delete S.o[OK(eid)];sv();$("ef").classList.add("hide");fillYears();rt()}
+function delT(id){if(!confirm("حذف الحركة؟"))return;S.t=S.t.filter(function(x){return x.id!==id});sv();fillYears();rt()}
+function rt(){var a=$("f1").value,b=$("f2").value,mo=$("f3").value,yr=$("f4").value;
+ var l=MV(cur).filter(function(t){return(!a||t.d>=a)&&(!b||t.d<=b)&&(!mo||+t.d.slice(5,7)==+mo)&&(!yr||t.d.slice(0,4)==yr)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:String(x.id)<String(y.id)?-1:1});
+ var s=0;
+ $("tl").innerHTML=l.length?l.map(function(t){var c=t.c==null?pa(t.i):t.c,T=t.q*c;s+=T;
+  return"<tr><td>"+t.d+"</td><td>"+esc(t.r)+"</td><td>"+esc(t.k)+"</td><td>"+esc(t.p)+"</td><td>"+esc(t.i)+"</td><td>"+t.q+"</td><td>"+c+"</td><td>"+T+"</td><td>"+(t.auto?(t.ov?'<span class="tag">معدّل</span> ':'<span class="tag">تلقائي</span> ')+'<button onclick="editA(decodeURIComponent(\''+K(t.id)+'\'))">تعديل</button>':'<button class="d" onclick="delT(decodeURIComponent(\''+K(t.id)+'\'))">حذف</button>')+"</td></tr>"}).join(""):'<tr><td colspan="9" class="mut">لا توجد حركات.</td></tr>';
+ $("tt").textContent="مجموع الحركات: "+s.toLocaleString("en")+" ("+l.length+" حركة)"}
+updSt();rm();
+</script>
+
+<script type="importmap">
+{"imports":{
+ "firebase/app":"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js",
+ "firebase/database":"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js"}}
+</script>
+<script type="module">
+import{initializeApp}from"firebase/app";
+import{getDatabase,ref,set,onValue}from"firebase/database";
+var cfg={apiKey:"AIzaSyB-I0UfVFR1f_z_zvIhC4ttlw22FkEfwSo",authDomain:"storge-79718.firebaseapp.com",databaseURL:"https://storge-79718-default-rtdb.firebaseio.com",projectId:"storge-79718",storageBucket:"storge-79718.firebasestorage.app",messagingSenderId:"899128332346",appId:"1:899128332346:web:d5c55b3bd28776afa36503"};
+var db=getDatabase(initializeApp(cfg));
+/* هذا البرنامج يقرأ من warehouse_system فقط ولا يكتب فيه أبداً. يكتب بياناته الخاصة في machinery_system */
+window.cloudPush=function(p){set(ref(db,"machinery_system"),p).catch(function(e){console.error(e)})};
+onValue(ref(db,"warehouse_system"),function(s){window.onWarehouse(s.exists()?s.val():null)},function(e){console.error(e)});
+onValue(ref(db,"machinery_system"),function(s){window.onOwn(s.exists()?s.val():null)},function(e){console.error(e)});
+</script>
+</body>
+</html>
