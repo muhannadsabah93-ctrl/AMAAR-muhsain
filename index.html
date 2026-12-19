@@ -135,19 +135,7 @@ label input,label select{width:100%}
     <button type="button" class="p" id="addTxBtn" onclick="openT()">+ إضافة حركة</button>
    </div>
   </div>
-  <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك إضافة حقل «اسم المكتب» أو تعديل أي حركة تلقائية وتبقى التعديلات في هذا التطبيق فقط دون تغيير شيء في تطبيق المخازن.</div>
-
-  <div id="importedNotice" class="office-banner hide">
-   <div>
-    <strong>توجد حركات مستوردة من المخازن لهذه الآلية:</strong>
-    <span class="mut">يمكنك إضافة «اسم المكتب» لأي حركة مستوردة أو إضافة حركة جديدة هنا في هذا التطبيق فقط.</span>
-   </div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <input id="bulkOfficeInp" type="text" placeholder="اسم المكتب للحركات المستوردة...">
-    <button type="button" onclick="applyOfficeToImported()">تطبيق على الحركات المستوردة</button>
-    <button type="button" class="p" onclick="openT()">+ إضافة حركة هنا</button>
-   </div>
-  </div>
+  <div class="mut st">حركات الصرف القادمة من المخازن تظهر هنا تلقائياً (بسعر آخر استلام للمادة كما هو بدون تعديل). الحركات اليدوية تُضاف من الزر أعلاه. يمكنك إضافة حقل «اسم المكتب» أو تعديل أي حركة تلقائية وتبقى التعديلات في هذا التطبيق فقط دون تغيير شيء في تطبيق المخازن.</div>
 
   <div class="card hide" id="tf" style="margin-top:10px"><div class="mut st">إضافة حركة في هذا التطبيق فقط (لا يُكتب أي شيء في تطبيق المخازن).</div><div class="g">
    <label>رقم الوصل<input id="tr"></label>
@@ -204,11 +192,18 @@ function toAsciiDigits(str){
  return String(str||"").trim().replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776)});
 }
 
+function parseExactPrice(v){
+ if(v===null||v===undefined||v==="")return null;
+ if(typeof v==="number")return isFinite(v)?v:null;
+ var cleaned=toAsciiDigits(String(v)).replace(/,/g,"").replace(/\s+/g,"");
+ var n=Number(cleaned);
+ return isFinite(n)?n:null;
+}
+
 function applyRoleUI(){
  var p=currentRole||PINS["2222"];
  $("addMechBtn").classList.toggle("hide",!p.canAdd);
  $("addTxBtn").classList.toggle("hide",!p.canAdd);
- $("bulkOfficeInp").disabled=!p.canEdit;
  if(!p.canAdd){$("mf").classList.add("hide");$("tf").classList.add("hide")}
  if(!p.canEdit){$("ef").classList.add("hide")}
 }
@@ -287,8 +282,9 @@ function pa(name){
  var a=S.a.filter(function(x){return String(x.n||"").trim().toLowerCase()===target})[0];
  if(a)return +a.p||0;
  for(var i=R.auto.length-1;i>=0;i--){
-  if(String(R.auto[i].i||"").trim().toLowerCase()===target&&R.auto[i].c!=null){
-   return +R.auto[i].c||0;
+  if(String(R.auto[i].i||"").trim().toLowerCase()===target&&R.auto[i].c!=null&&R.auto[i].c!==""){
+   var exact=parseExactPrice(R.auto[i].c);
+   if(exact!==null)return exact;
   }
  }
  return 0;
@@ -394,7 +390,7 @@ function openIncomingMech(encodedTxId,encodedMechId){
  if(m)det(m.id);
 }
 
-/* ===== البيانات القادمة من برنامج المخازن (قراءة فقط) ===== */
+/* ===== البيانات القادمة من برنامج المخازن (قراءة فقط – بدون أي تعديل على المبالغ) ===== */
 window.onWarehouse=function(v){
  var cards=[],auto=[];
  if(v){
@@ -403,11 +399,16 @@ window.onWarehouse=function(v){
   Object.keys(WH).forEach(function(k){
    arr(w[k]).forEach(function(mt){
     var tx=arr(mt.transactions),last=null;
-    tx.filter(function(t){return t.type!=="OUT"&&t.price!=null&&t.price!==""}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))}).forEach(function(t){last=+t.price||0});
+    tx.filter(function(t){return t.type!=="OUT"&&t.price!=null&&t.price!==""}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))}).forEach(function(t){
+     var p=parseExactPrice(t.price);
+     if(p!==null)last=p;
+    });
     tx.forEach(function(t){
      if(t.type!=="OUT")return;
      var n=String(t.machinery||t.vehicle||"").trim();if(!n)return;
-     auto.push({id:"w:"+t.id,key:n.toLowerCase(),n:n,d:String(t.date||""),r:String(t.receiptNo||""),k:"صرف – "+WH[k],p:String(t.driverName||t.driver||""),of:"",i:String(mt.name||""),q:+t.qty||0,c:last,auto:1});
+     var exactTxPrice=parseExactPrice(t.price);
+     var finalPrice=(exactTxPrice!==null)?exactTxPrice:last;
+     auto.push({id:"w:"+t.id,key:n.toLowerCase(),n:n,d:String(t.date||""),r:String(t.receiptNo||""),k:"صرف – "+WH[k],p:String(t.driverName||t.driver||""),of:"",i:String(mt.name||""),q:parseExactPrice(t.qty)||0,c:finalPrice,auto:1});
     });
    });
   });
@@ -530,8 +531,8 @@ function saveT(){
  if(!p.canAdd)return;
  var matName=$("ti").value.trim();
  if(!$("td").value||!matName)return;
- var price=+$("tc").value||0;
- S.t.push({id:uid(),m:cur,r:$("tr").value.trim(),k:$("tk").value,p:$("tp").value.trim(),of:$("tof").value.trim(),i:matName,q:+$("tq").value||0,c:price,d:$("td").value});
+ var price=parseExactPrice($("tc").value);
+ S.t.push({id:uid(),m:cur,r:$("tr").value.trim(),k:$("tk").value,p:$("tp").value.trim(),of:$("tof").value.trim(),i:matName,q:parseExactPrice($("tq").value)||0,c:price===null?0:price,d:$("td").value});
  sv();syncMaterialDatalist();$("tf").classList.add("hide");fillYears();rt();
 }
 
@@ -541,7 +542,8 @@ function editA(id){
  if(!p.canEdit)return;
  syncMaterialDatalist();
  var t=MV(cur).filter(function(x){return x.id===id})[0];if(!t)return;eid=id;
- $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("eof").value=t.of||"";$("ei").value=t.i;$("eq").value=t.q;$("ec").value=t.c==null?pa(t.i):t.c;$("ed").value=t.d;
+ var ex=parseExactPrice(t.c);
+ $("er").value=t.r;$("ek").value=t.k;$("ep").value=t.p;$("eof").value=t.of||"";$("ei").value=t.i;$("eq").value=t.q;$("ec").value=ex===null?pa(t.i):ex;$("ed").value=t.d;
  $("tf").classList.add("hide");$("ef").classList.remove("hide");$("eof").focus();
 }
 function saveA(){
@@ -549,7 +551,8 @@ function saveA(){
  if(!p.canEdit)return;
  var matName=$("ei").value.trim();
  if(!eid||!$("ed").value||!matName)return;
- S.o[OK(eid)]={r:$("er").value.trim(),k:$("ek").value.trim(),p:$("ep").value.trim(),of:$("eof").value.trim(),i:matName,q:+$("eq").value||0,c:+$("ec").value||0,d:$("ed").value};
+ var ex=parseExactPrice($("ec").value);
+ S.o[OK(eid)]={r:$("er").value.trim(),k:$("ek").value.trim(),p:$("ep").value.trim(),of:$("eof").value.trim(),i:matName,q:parseExactPrice($("eq").value)||0,c:ex===null?0:ex,d:$("ed").value};
  sv();syncMaterialDatalist();$("ef").classList.add("hide");fillYears();rt();
 }
 function restA(){
@@ -564,21 +567,9 @@ function quickSaveOffice(encodedId,inputEl){
  var t=MV(cur).filter(function(x){return x.id===id&&x.auto})[0];
  if(!t)return;
  var newOffice=String(inputEl.value||"").trim();
- var c=t.c==null?pa(t.i):t.c;
+ var ex=parseExactPrice(t.c);
+ var c=ex===null?pa(t.i):ex;
  S.o[OK(id)]={r:t.r,k:t.k,p:t.p,of:newOffice,i:t.i,q:t.q,c:c,d:t.d};
- sv();rt();
-}
-function applyOfficeToImported(){
- var p=currentRole||PINS["2222"];
- if(!p.canEdit)return;
- var officeVal=String($("bulkOfficeInp").value||"").trim();
- if(!officeVal){$("bulkOfficeInp").focus();return;}
- var list=MV(cur).filter(function(x){return x.auto});
- if(!list.length)return;
- list.forEach(function(t){
-  var c=t.c==null?pa(t.i):t.c;
-  S.o[OK(t.id)]={r:t.r,k:t.k,p:t.p,of:officeVal,i:t.i,q:t.q,c:c,d:t.d};
- });
  sv();rt();
 }
 function delT(id){
@@ -599,15 +590,15 @@ function delT(id){
 function rt(){
  var p=currentRole||PINS["2222"];
  var allMv=MV(cur);
- var hasImported=allMv.some(function(x){return x.auto});
- $("importedNotice").classList.toggle("hide",!hasImported);
 
  var a=$("f1").value,b=$("f2").value,mo=$("f3").value,yr=$("f4").value;
  var l=allMv.filter(function(t){return(!a||t.d>=a)&&(!b||t.d<=b)&&(!mo||+t.d.slice(5,7)==+mo)&&(!yr||t.d.slice(0,4)==yr)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:String(x.id)<String(y.id)?-1:1});
  lastFilteredTx=l.slice();
  var s=0;
  $("tl").innerHTML=l.length?l.map(function(t,idx){
-  var c=t.c==null?pa(t.i):t.c,T=t.q*c;s+=T;
+  var ex=parseExactPrice(t.c);
+  var c=ex===null?pa(t.i):ex;
+  var T=t.q*c;s+=T;
   var officeCell="";
   if(t.auto&&p.canEdit){
    officeCell='<input type="text" class="office-inline-inp" value="'+esc(t.of||"")+'" placeholder="اسم المكتب..." onchange="quickSaveOffice(\''+K(t.id)+'\',this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();quickSaveOffice(\''+K(t.id)+'\',this);this.blur();}">';
@@ -648,7 +639,8 @@ function printAllDetails(){
  if(!m)return;
  var total=0;
  var rowsHtml=lastFilteredTx.length?lastFilteredTx.map(function(t){
-  var c=t.c==null?pa(t.i):t.c;
+  var ex=parseExactPrice(t.c);
+  var c=ex===null?pa(t.i):ex;
   var lineTotal=t.q*c;
   total+=lineTotal;
   return "<tr>"+
@@ -685,7 +677,8 @@ function printSingleTx(idx){
  var m=gm(cur);
  var t=lastFilteredTx[idx];
  if(!m||!t)return;
- var c=t.c==null?pa(t.i):t.c;
+ var ex=parseExactPrice(t.c);
+ var c=ex===null?pa(t.i):ex;
  var lineTotal=t.q*c;
 
  var html=
@@ -732,3 +725,4 @@ onValue(ref(db,"machinery_system"),function(s){window.onOwn(s.exists()?s.val():n
 </script>
 </body>
 </html>
+```[cite: 1]
